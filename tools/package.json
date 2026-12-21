@@ -1,0 +1,13 @@
+{
+  "name": "contrast-garden-orders-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local tests and image tools",
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "playwright-core": "1.48.2"
+  }
+}
