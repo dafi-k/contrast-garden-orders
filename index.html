@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>קטלוג הזמנות ריהוט גן ומרפסת</title>
+<meta name="theme-color" content="#5C6B3A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235C6B3A'/%3E%3Cpath d='M9 22c0-8 6-13 14-13-1 8-6 13-14 13z' fill='%23C9A45C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --olive:#5C6B3A; --olive-dark:#3F4A27; --olive-soft:#E9ECDD;
+  --cream:#F7F3EA; --card:#FFFDF8; --wheat:#C9A45C; --wheat-soft:#F4EBD6;
+  --terra:#C0663F; --terra-soft:#F8E4DA; --danger:#B23A2E;
+  --text:#2F3A26; --muted:#6E6A5E; --border:#E6DDC8;
+  --radius:14px; --shadow:0 2px 10px rgba(63,74,39,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Assistant',Arial,sans-serif;background:var(--cream);color:var(--text);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+img{max-width:100%}
+.hidden{display:none!important}
+
+/* ---------- כותרת ---------- */
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30}
+.topbar img{height:26px;width:auto;flex:0 0 auto}
+.topbar .ttl{min-width:0}
+.topbar .title{font-weight:800;color:var(--olive-dark);font-size:17px;line-height:1.2}
+.topbar .sub{font-size:13px;color:var(--muted)}
+.topbar .spacer{flex:1}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--wheat-soft);color:#7A5B1E;white-space:nowrap}
+.pill.live{background:var(--olive-soft);color:var(--olive-dark)}
+.pill.err{background:var(--terra-soft);color:var(--danger)}
+.restart{flex:0 0 auto;border:1.5px solid var(--border);background:var(--card);color:var(--olive-dark);border-radius:999px;padding:8px 12px;min-height:40px;font-weight:700;cursor:pointer;white-space:nowrap}
+@media(max-width:480px){
+  .topbar{gap:8px;padding:8px 12px}
+  .topbar img{height:16px}
+  .topbar .title{font-size:14px}
+  .restart .rtxt{display:none}
+  .restart{width:44px;height:44px;padding:0;font-size:20px}
+}
+
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen.active,.card,.toast{animation:none!important}}
+
+h1{font-size:26px;margin:6px 0 4px;color:var(--olive-dark);font-weight:800;line-height:1.2}
+h2{font-size:20px;margin:0 0 10px;color:var(--olive-dark)}
+.lead{color:var(--muted);margin:0 0 16px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.note{background:var(--wheat-soft);border-radius:10px;padding:12px 14px;font-size:15px}
+.price-note{font-size:14px;color:var(--muted)}
+
+/* ---------- פתיח ---------- */
+.hero{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.hero h1{font-size:24px}
+.hero p{margin:0;color:var(--muted);font-size:15px}
+
+/* ---------- טפסים ---------- */
+.form{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:700px){.form{grid-template-columns:1fr 1fr}.form .full{grid-column:1/-1}}
+label.f{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+label.f small{font-weight:400;color:var(--muted);font-size:13px}
+.inp{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;background:#fff;color:var(--text);font-size:16px}
+textarea.inp{resize:vertical;min-height:96px;line-height:1.45}
+.inp:focus{outline:none;border-color:var(--olive);box-shadow:0 0 0 3px var(--olive-soft)}
+.inp.invalid{border-color:var(--danger);background:#FFF6F4}
+.err-msg{color:var(--danger);font-size:13px;margin-top:4px}
+.counter{font-size:12px;color:var(--muted);text-align:left;margin-top:2px}
+
+/* ---------- כפתורים ---------- */
+.btn{border:0;border-radius:12px;padding:13px 22px;min-height:48px;font-weight:800;cursor:pointer;font-size:16px;transition:transform .1s,background .2s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--olive);color:#fff}
+.btn-primary:hover{background:var(--olive-dark)}
+.btn-primary:disabled{background:#A9AE98;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--olive-dark);border:1.5px solid var(--border)}
+.actions{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:18px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;color:var(--olive);font-weight:700;cursor:pointer;text-decoration:underline;padding:6px 0;min-height:36px}
+.linkbtn.danger{color:var(--danger)}
+
+/* ---------- טאבים ---------- */
+.tabbar{position:sticky;top:var(--hdr,58px);z-index:20;background:var(--cream);margin:0 -16px 10px;padding:8px 0 10px;border-bottom:1px solid transparent}
+.tabbar.stuck{border-bottom-color:var(--border);box-shadow:0 6px 10px -8px rgba(63,74,39,.25)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;scroll-snap-align:center;border:1.5px solid var(--border);background:var(--card);border-radius:999px;padding:10px 16px;min-height:44px;font-weight:700;cursor:pointer;white-space:nowrap;color:var(--text)}
+.tab.active{background:var(--olive);border-color:var(--olive);color:#fff}
+.tab .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:var(--wheat);color:#fff;font-size:12px;line-height:20px;text-align:center}
+.edge{position:absolute;top:0;bottom:0;width:56px;display:flex;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.edge.show{opacity:1;pointer-events:auto}
+.edge-start{right:0;background:linear-gradient(to left,var(--cream) 35%,rgba(247,243,234,0))}
+.edge-end{left:0;background:linear-gradient(to right,var(--cream) 35%,rgba(247,243,234,0))}
+.edge button{width:36px;height:36px;margin:0 4px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;border:1.5px solid var(--border);background:var(--card);color:var(--olive-dark);cursor:pointer;box-shadow:var(--shadow)}
+@media(min-width:700px){.tabs{flex-wrap:wrap;overflow:visible;justify-content:center}.edge{display:none}}
+
+/* ---------- כרטיסי מוצר ---------- */
+.grp{font-size:20px;margin:18px 0 10px;color:var(--olive-dark)}
+.grp:first-child{margin-top:4px}
+.grp small{font-weight:600;color:var(--muted);font-size:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);animation:fadeUp .35s ease both;position:relative;min-width:0}
+.card.out .ph img{opacity:.5;filter:grayscale(.6)}
+.card .ph{aspect-ratio:4/3;width:100%;background:#fff;position:relative;cursor:zoom-in;border-bottom:1px solid var(--border)}
+.card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.card .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.card .nm{font-weight:800;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.card .meta{font-size:13px;color:var(--muted)}
+.card .desc{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.card .price{font-weight:800;font-size:18px;color:var(--olive-dark);margin-top:auto;padding-top:4px}
+.gift{position:absolute;top:8px;inset-inline-start:8px;background:var(--terra);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.gift-line{font-size:13px;color:var(--terra);font-weight:700}
+.badge-out{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;align-self:flex-start;background:#EEE;color:#666}
+.stepper{display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-top:6px;background:#fff}
+.stepper button{width:44px;height:44px;border:0;background:var(--olive-soft);color:var(--olive-dark);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.stepper button:disabled{background:#F0EEE8;color:#BBB;cursor:not-allowed}
+.stepper .q{flex:1;text-align:center;font-weight:800}
+.add-btn{margin-top:6px;width:100%;padding:10px;min-height:44px;border-radius:10px;border:0;background:var(--olive);color:#fff;font-weight:800;cursor:pointer}
+.add-btn:disabled{background:#C9CBBE;cursor:not-allowed}
+
+/* ---------- פס תחתון ---------- */
+.cartbar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);box-shadow:0 -4px 16px rgba(63,74,39,.10);z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.cartbar .in{max-width:1100px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.cartbar .nums{flex:1;min-width:0;font-size:15px}
+.cartbar .nums b{font-size:19px;color:var(--olive-dark)}
+body.has-bar{padding-bottom:84px}
+
+/* ---------- עגלה וסיכום ---------- */
+.lines{display:grid;gap:10px}
+.line{display:flex;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;align-items:center}
+.line.bad{border-color:var(--danger);background:#FFF6F4}
+.line.changed{border-color:var(--wheat);background:#FFFBF0}
+.line img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:8px;flex:0 0 72px;border:1px solid var(--border)}
+.line .info{flex:1;min-width:0}
+.line .t{font-weight:800;overflow-wrap:anywhere}
+.line .d{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.line .sum{font-weight:800;white-space:nowrap;text-align:left}
+.line .stepper{width:140px;margin-top:6px}
+.line .stepper button{height:40px;width:42px}
+.line-msg{font-size:13px;font-weight:700;color:var(--danger)}
+.line-msg.warn{color:#8A5A12}
+.totals{display:grid;gap:6px;font-size:16px}
+.totals div{display:flex;justify-content:space-between;gap:10px}
+.totals .grand{font-size:20px;font-weight:800;border-top:1px solid var(--border);padding-top:8px}
+.cust{font-size:15px;line-height:1.6}
+.cust .note-box{white-space:pre-line;background:var(--wheat-soft);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:14px}
+.note-txt{display:block;unicode-bidi:plaintext}
+.head-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.head-row h2{margin:0}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+
+/* ---------- הודעות ---------- */
+.banner{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner.err{background:var(--terra-soft);color:var(--danger)}
+.banner.info{background:var(--wheat-soft)}
+.banner .btn{padding:10px 16px;font-size:15px;min-height:44px}
+.banner ul{margin:4px 0 0;padding-inline-start:20px}
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;text-align:center;bottom:100px;background:var(--olive-dark);color:#fff;padding:12px 18px;border-radius:12px;z-index:80;max-width:min(92vw,520px);box-shadow:var(--shadow);font-weight:600;animation:fadeUp .3s ease both}
+.toast.warn{background:var(--terra)}
+
+/* ---------- חלונות ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(30,35,20,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--cream);width:100%;max-width:420px;border-radius:18px;padding:20px 18px;text-align:center}
+.modal .actions{justify-content:center}
+.spinner{width:46px;height:46px;margin:6px auto 14px;border-radius:50%;border:5px solid var(--olive-soft);border-top-color:var(--olive);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.okmark{width:72px;height:72px;margin:4px auto 8px;border-radius:50%;background:var(--olive);color:#fff;font-size:40px;font-weight:800;display:flex;align-items:center;justify-content:center;animation:pop .45s ease both}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.zoom img{max-height:90vh;max-width:100%;background:#fff;border-radius:10px}
+.test-badge{display:inline-block;background:var(--terra-soft);color:var(--danger);font-weight:800;border-radius:999px;padding:2px 12px;margin-bottom:6px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 16px 30px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <img src="pic/logo-contrast.png" alt="CONTRAST" width="144" height="30">
+  <div class="ttl">
+    <div class="title">קטלוג הזמנות ריהוט גן ומרפסת</div>
+    <div class="sub"><span id="livePill" class="pill">בודק זמינות...</span></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="restart" id="restartBtn" type="button" aria-label="התחלה מחדש"><span aria-hidden="true">↺</span><span class="rtxt"> התחלה מחדש</span></button>
+</header>
+
+<main class="wrap">
+
+  <!-- מסך 1: קטלוג -->
+  <section class="screen" id="s1">
+    <div class="hero">
+      <div>
+        <h1>ריהוט גן ומרפסת</h1>
+        <p>בוחרים פריטים, מוסיפים לעגלה ושולחים הזמנה. <span class="price-note" data-pricenote></span></p>
+      </div>
+    </div>
+    <div id="catBanner" style="margin-top:12px"></div>
+    <div class="tabbar" id="tabbar">
+      <div class="edge edge-start" id="edgeStart"><button type="button" data-scroll="1" aria-label="קבוצות קודמות"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <nav class="tabs" id="tabs" aria-label="קבוצות מוצרים"></nav>
+      <div class="edge edge-end" id="edgeEnd"><button type="button" data-scroll="-1" aria-label="עוד קבוצות"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    </div>
+    <div id="catalog"></div>
+  </section>
+
+  <!-- מסך 2: עגלה -->
+  <section class="screen" id="s2">
+    <h1>העגלה שלי</h1>
+    <div id="cartBanner"></div>
+    <div class="lines" id="cartLines"></div>
+    <div class="panel" style="margin-top:16px" id="cartTotals"></div>
+    <div class="actions">
+      <button class="btn btn-ghost" data-go="1">→ להמשך קנייה</button>
+      <button class="btn btn-primary" id="toDetails">המשך לפרטים ←</button>
+    </div>
+  </section>
+
+  <!-- מסך 3: פרטי לקוח -->
+  <section class="screen" id="s3">
+    <h1>פרטי המזמין</h1>
+    <p class="lead">כל השדות חובה, חוץ מהערות להזמנה.</p>
+    <div class="panel">
+      <div class="form" id="custForm">
+        <div><label class="f" for="f-name">שם מלא</label><input class="inp" id="f-name" autocomplete="name" maxlength="100"><div class="err-msg"></div></div>
+        <div><label class="f" for="f-phone">טלפון נייד</label><input class="inp" id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X-XXXXXXX" dir="ltr" maxlength="20"><div class="err-msg"></div></div>
+        <div><label class="f" for="f-address">כתובת <small>(רחוב ומספר)</small></label><input class="inp" id="f-address" autocomplete="street-address" maxlength="200"><div class="err-msg"></div></div>
+        <div><label class="f" for="f-town">ישוב</label><input class="inp" id="f-town" autocomplete="address-level2" maxlength="100"><div class="err-msg"></div></div>
+        <div class="full"><label class="f" for="f-note">הערות להזמנה <small>(לא חובה)</small></label><textarea class="inp" id="f-note" maxlength="500" rows="3"></textarea><div class="counter" id="noteCount"></div></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" data-go="2">→ חזרה לעגלה</button>
+      <button class="btn btn-primary" id="toSummary">המשך לסיכום ←</button>
+    </div>
+  </section>
+
+  <!-- מסך 4: סיכום ושליחה -->
+  <section class="screen" id="s4">
+    <h1>סיכום ההזמנה</h1>
+    <div id="sumBanner"></div>
+    <div class="panel">
+      <div class="head-row"><h2>פרטי המזמין</h2><button class="linkbtn" data-go="3">עריכה</button></div>
+      <div class="cust" id="custBox"></div>
+    </div>
+    <div class="head-row"><h2>פריטים</h2><button class="linkbtn" data-go="2">עריכת העגלה</button></div>
+    <div class="lines" id="sumLines"></div>
+    <div class="panel" style="margin-top:16px" id="sumTotals"></div>
+    <div class="actions">
+      <button class="btn btn-ghost" data-go="3">→ חזרה</button>
+      <button class="btn btn-primary" id="sendBtn">שליחת ההזמנה</button>
+    </div>
+  </section>
+
+  <!-- מסך 5: אישור -->
+  <section class="screen" id="s5">
+    <div class="panel" style="text-align:center">
+      <div class="okmark" aria-hidden="true">✓</div>
+      <h1>ההזמנה התקבלה</h1>
+      <div id="okTest" class="test-badge hidden">הזמנת בדיקה</div>
+      <p class="lead" style="margin-bottom:8px">מספר הזמנה: <b id="okId" dir="ltr"></b></p>
+      <div class="note" style="margin:0 auto 14px;max-width:520px"><b>עותק ההזמנה יימסר לאחר התשלום בקופה.</b></div>
+      <div id="okDetails" style="text-align:right"></div>
+      <p class="cust" style="margin-top:14px;color:var(--muted)">פרטי ההזמנה נמחקו מהמכשיר הזה.</p>
+      <button class="btn btn-primary" id="newOrder" style="margin-top:4px;width:100%;max-width:360px">הזמנה חדשה</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>CONTRAST</footer>
+
+<div class="cartbar hidden" id="cartbar">
+  <div class="in">
+    <div class="nums"><span id="cb-count">העגלה ריקה</span> · <b id="cb-total">₪0</b></div>
+    <button class="btn btn-primary" id="toCart">לעגלה ←</button>
+  </div>
+</div>
+
+<div id="dialogRoot"></div>
+
+<script>
+'use strict';
+// =====================================================================
+// הגדרות
+// =====================================================================
+const CONFIG = {
+  API: 'https://script.google.com/macros/s/AKfycbzuf0socF3IEXbq2PIhm6Whwm0rLijmownd4RsasUCyjKcY9IEyZPlwnWmD4Q39LEYGog/exec',
+  SNAPSHOT: 'data/products.json',
+  // שני האתרים יושבים תחת אותה כתובת (dafi-k.github.io), ולכן כל שמות השמירה מתחילים ב-gm-
+  STORE: 'gm-order-v1',          // עגלה ופרטים בדפדפן (נוחות בלבד, נמחקים אחרי שליחה)
+  CACHE: 'gm-catalog-cache-v1',  // הקטלוג האחרון מהשרת, לתצוגה מהירה
+  TEST: 'gm-test',               // קוד בדיקה מהכתובת, ללשונית הנוכחית בלבד
+  REFRESH_MS: 60000,             // רענון מחירים וזמינות ברקע
+  IDLE_MS: 10 * 60 * 1000        // חזרה אוטומטית לקטלוג אחרי אישור הזמנה
+};
+const PRICE_NOTE = 'המחירים כוללים מע"מ ואינם כוללים משלוח והרכבה. משלוח והרכבה בתיאום עם נציג.';
+const OUT_MSG = 'אזל מהמלאי';
+const MAX_QTY = 999;
+const ALL = '__all';
+
+// =====================================================================
+// מצב
+// =====================================================================
+const S = {
+  products: [], byId: {}, open: false,
+  live: false,        // true רק אחרי שהקטלוג העדכני הגיע מהשרת
+  liveErr: '', loadingP: null,
+  cart: [],           // [{id, qty, seen, name, code}]  seen = המחיר שהלקוח ראה
+  removed: [],        // שמות פריטים שהוסרו מהעגלה כי כבר לא מוצגים
+  customer: {}, screen: 1, tab: ALL,
+  sending: false, sumMsg: '', lastOrder: null, idleTimer: null,
+  reqId: '', reqSig: '',
+  testCode: ''
+};
+(function () {
+  try {
+    const q = new URLSearchParams(location.search).get('test');
+    if (q) sessionStorage.setItem(CONFIG.TEST, q.trim());
+    S.testCode = sessionStorage.getItem(CONFIG.TEST) || '';
+  } catch (e) {}
+})();
+
+// =====================================================================
+// כלי עזר
+// =====================================================================
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const round2 = n => Math.round(n * 100) / 100;
+const money = n => { n = round2(n); return '₪' + n.toLocaleString('he-IL', n % 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : undefined); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const img = (file, alt) => file ? `<img src="pic/${esc(file)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : '';
+const ICON_MINUS = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+const ICON_PLUS = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+// אותו נרמול כמו בשרת: +972 / 972 / רווחים / מקפים
+function normPhone(v) {
+  let d = String(v || '').replace(/\D/g, '').replace(/^(00)?972/, '0').replace(/^00/, '0');
+  return d.length === 9 && d[0] !== '0' ? '0' + d : d;
+}
+function newId() {
+  const a = new Uint8Array(16);
+  try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < 16; i++) a[i] = Math.floor(Math.random() * 256); }
+  return [...a].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function toast(msg, warn) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast' + (warn ? ' warn' : '');
+  t.setAttribute('role', 'status');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), warn ? 6000 : 2600);
+}
+// התיאור בכרטיס: בלי חזרה על השם בתחילתו ("סט RIVA - שולחן..." -> "שולחן...")
+function shortDesc(p) {
+  const d = String(p.desc || '').trim();
+  if (!d || d === p.name) return '';
+  return d.startsWith(p.name + ' - ') ? d.slice(p.name.length + 3) : d;
+}
+
+// =====================================================================
+// קטלוג
+// =====================================================================
+function setCatalog(data, live) {
+  const before = S.byId;
+  S.products = (data.products || []).slice().sort((a, b) => a.order - b.order);
+  S.byId = {};
+  S.products.forEach(p => { S.byId[p.id] = p; });
+  if (data.open !== undefined) S.open = !!data.open;
+  if (!live) return;
+  // פריט שהוסתר יוצא מהעגלה, והלקוח רואה איזה
+  const gone = S.cart.filter(l => !S.byId[l.id]);
+  if (gone.length) {
+    gone.forEach(l => { if (!S.removed.includes(l.name)) S.removed.push(l.name); });
+    S.cart = S.cart.filter(l => S.byId[l.id]);
+    toast('הוסר מהעגלה כי אינו זמין יותר: ' + gone.map(l => l.name).join(', '), true);
+  }
+  // פריט בעגלה שאזל מהמלאי עכשיו
+  const nowOut = S.cart.filter(l => !S.byId[l.id].inStock && before[l.id] && before[l.id].inStock !== false);
+  if (nowOut.length && !gone.length) toast(OUT_MSG + ': ' + nowOut.map(l => l.name).join(', '), true);
+  saveState();
+}
+
+async function loadSnapshot() {
+  const cached = store.get(CONFIG.CACHE);
+  if (cached && cached.products) { setCatalog(cached, false); return; }
+  try {
+    const r = await fetch(CONFIG.SNAPSHOT, { cache: 'no-cache' });
+    setCatalog(await r.json(), false);
+  } catch (e) { /* נחכה לשרת */ }
+}
+
+// טעינת הקטלוג העדכני מהשרת. מחזיר true אם הצליח.
+function loadLive() {
+  if (S.loadingP) return S.loadingP;
+  S.loadingP = (async () => {
+    if (!S.live) renderStatus();
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 20000);
+    try {
+      const r = await fetch(CONFIG.API + '?action=catalog&t=' + Date.now(), { signal: ctl.signal, cache: 'no-store' });
+      const data = await r.json();
+      if (!data.ok) throw new Error(data.error || 'שגיאת שרת');
+      setCatalog(data, true);
+      store.set(CONFIG.CACHE, { products: data.products, open: data.open });
+      S.live = true; S.liveErr = '';
+      return true;
+    } catch (e) {
+      S.liveErr = e.name === 'AbortError' ? 'השרת לא ענה בזמן' : 'אין חיבור לשרת';
+      if (!S.live) setTimeout(() => loadLive(), 8000);
+      return false;
+    } finally {
+      clearTimeout(timer);
+      S.loadingP = null;
+      if (!S.sending) renderAll();
+    }
+  })();
+  return S.loadingP;
+}
+
+// =====================================================================
+// עגלה
+// =====================================================================
+const lineOf = id => S.cart.find(l => l.id === id);
+function setQty(id, qty) {
+  const p = S.byId[id];
+  let l = lineOf(id);
+  qty = Math.max(0, Math.min(MAX_QTY, qty));
+  if (!l) {
+    if (qty <= 0 || !p || !p.inStock || !S.live) return;
+    l = { id, qty: 0, seen: p.price, name: p.name, code: p.code };
+    S.cart.push(l);
+    toast('נוסף לעגלה');
+  }
+  if (p && qty > l.qty && !p.inStock) return;
+  l.qty = qty;
+  S.cart = S.cart.filter(x => x.qty > 0);
+  saveState(); renderAll();
+}
+const removeLine = id => { S.cart = S.cart.filter(l => l.id !== id); saveState(); renderAll(); };
+const priceOf = l => S.byId[l.id] ? S.byId[l.id].price : l.seen;
+const isOut = l => S.live && S.byId[l.id] && !S.byId[l.id].inStock;
+const isChanged = l => S.live && S.byId[l.id] && S.byId[l.id].price !== l.seen;
+const cartTotal = () => round2(S.cart.reduce((s, l) => s + priceOf(l) * l.qty, 0));
+const cartCount = () => S.cart.reduce((s, l) => s + l.qty, 0);
+const groupCount = g => S.cart.reduce((s, l) => s + (S.byId[l.id] && S.byId[l.id].group === g ? l.qty : 0), 0);
+// מה מונע שליחה כרגע
+function problems() {
+  return { out: S.cart.filter(isOut), changed: S.cart.filter(isChanged), removed: S.removed.slice() };
+}
+function acceptPrices() {
+  S.cart.forEach(l => { if (S.byId[l.id]) l.seen = S.byId[l.id].price; });
+  S.removed = []; S.sumMsg = '';
+  saveState(); renderAll();
+}
+
+function saveState() {
+  const empty = !S.cart.length && !Object.values(S.customer).some(Boolean);
+  if (empty) { store.del(CONFIG.STORE); return; }
+  store.set(CONFIG.STORE, { customer: S.customer, cart: S.cart, screen: S.screen, tab: S.tab, removed: S.removed, reqId: S.reqId, reqSig: S.reqSig });
+}
+
+// =====================================================================
+// מסכים
+// =====================================================================
+function go(n) {
+  if (n >= 2 && n <= 4 && !S.cart.length) n = 1;
+  if (n === 4 && !validateCust(false)) n = 3;
+  S.screen = n;
+  if (n !== 4) S.sumMsg = '';
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('#s' + n).classList.add('active');
+  const bar = n === 1;
+  $('#cartbar').classList.toggle('hidden', !bar);
+  document.body.classList.toggle('has-bar', bar);
+  if (n === 3) fillCust();
+  saveState();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (n >= 1 && n <= 4 && S.live) loadLive();
+}
+
+// ---------- פרטי לקוח ----------
+const FIELDS = [
+  ['name', 'f-name', v => v.length >= 2 || 'נא למלא שם מלא'],
+  ['phone', 'f-phone', v => /^05\d{8}$/.test(normPhone(v)) || 'מספר נייד בן 10 ספרות שמתחיל ב-05'],
+  ['address', 'f-address', v => v.length >= 2 || 'נא למלא כתובת'],
+  ['town', 'f-town', v => v.length >= 2 || 'נא למלא ישוב']
+];
+function readCust() {
+  FIELDS.forEach(([k, id]) => { S.customer[k] = $('#' + id).value.replace(/\s+/g, ' ').trim(); });
+  S.customer.note = $('#f-note').value.slice(0, 500);
+}
+function fillCust() {
+  FIELDS.forEach(([k, id]) => { $('#' + id).value = S.customer[k] || ''; });
+  $('#f-note').value = S.customer.note || '';
+  noteCount();
+}
+function noteCount() { const n = $('#f-note').value.length; $('#noteCount').textContent = n ? `${n}/500` : ''; }
+function validateCust(show) {
+  if (S.screen === 3) readCust();
+  let ok = true, first = null;
+  FIELDS.forEach(([k, id, test]) => {
+    const el = $('#' + id), res = test(S.customer[k] || ''), bad = res !== true;
+    if (show) { el.classList.toggle('invalid', bad); el.nextElementSibling.textContent = bad ? res : ''; }
+    if (bad) { ok = false; first = first || el; }
+  });
+  if (!ok && show && first) first.focus();
+  return ok;
+}
+
+// ---------- מצב חיבור ----------
+function renderStatus() {
+  const pill = $('#livePill');
+  if (S.live) { pill.className = 'pill live'; pill.textContent = 'מחירים וזמינות מעודכנים'; }
+  else if (S.liveErr) { pill.className = 'pill err'; pill.textContent = 'אין חיבור'; }
+  else { pill.className = 'pill'; pill.textContent = 'בודק זמינות...'; }
+  let b = '';
+  if (!S.live && S.liveErr) b = `<div class="banner err"><span>${esc(S.liveErr)}. אפשר לעיין בקטלוג, והוספה לעגלה תיפתח כשהחיבור יחזור.</span><button class="btn btn-ghost" data-retry="1">נסו שוב</button></div>`;
+  else if (!S.live) b = '<div class="banner info"><span>בודקים מחירים וזמינות עדכניים... רגע אחד.</span></div>';
+  else if (S.testCode) b = '<div class="banner info"><span><b>מצב בדיקה:</b> הזמנות יישמרו כהזמנות בדיקה (TEST).</span></div>';
+  else if (!S.open) b = '<div class="banner err"><span>שליחת הזמנות סגורה כרגע. אפשר לעיין בקטלוג ולבנות עגלה.</span></div>';
+  $('#catBanner').innerHTML = b;
+}
+
+// ---------- קטלוג ----------
+function groups() {
+  const seen = {}, list = [];
+  S.products.forEach(p => { const g = p.group || 'אחר'; if (!seen[g]) { seen[g] = 1; list.push(g); } });
+  return list;
+}
+let lastCentered = null;
+function renderTabs() {
+  const gs = groups();
+  if (S.tab !== ALL && !gs.includes(S.tab)) S.tab = ALL;
+  const tab = (key, label, n) => `<button class="tab ${key === S.tab ? 'active' : ''}" data-tab="${esc(key)}">${esc(label)}${n ? `<span class="cnt">${n}</span>` : ''}</button>`;
+  $('#tabs').innerHTML = tab(ALL, 'הכל', cartCount()) + gs.map(g => tab(g, g, groupCount(g))).join('');
+  if (S.tab !== lastCentered) { centerActiveTab(lastCentered === null); lastCentered = S.tab; }
+  updateEdges();
+}
+function centerActiveTab(instant) {
+  const tabs = $('#tabs'), a = tabs.querySelector('.tab.active');
+  if (!a || tabs.scrollWidth <= tabs.clientWidth) return;
+  const r = a.getBoundingClientRect(), c = tabs.getBoundingClientRect();
+  tabs.scrollBy({ left: (r.left + r.width / 2) - (c.left + c.width / 2), behavior: instant ? 'auto' : 'smooth' });
+}
+function updateEdges() {
+  const tabs = $('#tabs'), max = tabs.scrollWidth - tabs.clientWidth, pos = Math.abs(tabs.scrollLeft);
+  $('#edgeStart').classList.toggle('show', max > 4 && pos > 4);
+  $('#edgeEnd').classList.toggle('show', max > 4 && pos < max - 4);
+}
+function updateSticky() {
+  const hdr = $('.topbar').offsetHeight;
+  document.documentElement.style.setProperty('--hdr', hdr + 'px');
+  const tb = $('#tabbar');
+  tb.classList.toggle('stuck', tb.getBoundingClientRect().top <= hdr + 1 && window.scrollY > 0);
+}
+function renderCatalog() {
+  const el = $('#catalog');
+  if (!S.products.length) { el.innerHTML = '<div class="empty">טוען את הקטלוג...</div>'; return; }
+  let i = 0;
+  const grid = list => '<div class="grid">' + list.map(p => cardHTML(p, i++)).join('') + '</div>';
+  if (S.tab === ALL) {
+    el.innerHTML = groups().map(g => {
+      const list = S.products.filter(p => (p.group || 'אחר') === g);
+      return `<h2 class="grp">${esc(g)} <small>(${list.length})</small></h2>` + grid(list);
+    }).join('');
+  } else el.innerHTML = grid(S.products.filter(p => (p.group || 'אחר') === S.tab));
+}
+function cardHTML(p, i) {
+  const l = lineOf(p.id), q = l ? l.qty : 0;
+  const out = S.live && !p.inStock;
+  let ctrl;
+  if (!S.live) ctrl = `<button class="add-btn" disabled>${S.liveErr ? 'אין חיבור' : 'בודק זמינות...'}</button>`;
+  else if (out && q) ctrl = `<button class="add-btn" data-rm="${esc(p.id)}">הסרה מהעגלה</button>`;
+  else if (out) ctrl = `<button class="add-btn" disabled>${OUT_MSG}</button>`;
+  else if (!q) ctrl = `<button class="add-btn" data-add="${esc(p.id)}">הוספה לעגלה</button>`;
+  else ctrl = stepper(p.id, q, 'dec', 'inc');
+  const meta = [p.code, p.color].filter(Boolean).map(esc).join(' · ');
+  const d = shortDesc(p);
+  return `<article class="card ${out ? 'out' : ''}" data-id="${esc(p.id)}" style="animation-delay:${Math.min(i, 12) * 30}ms">
+    ${p.gift ? '<span class="gift">🎁 מתנה</span>' : ''}
+    <div class="ph" data-zoom="${esc(p.img)}">${img(p.img, p.name)}</div>
+    <div class="body">
+      <div class="nm">${esc(p.name)}</div>
+      <div class="meta">${meta}</div>
+      ${d ? `<div class="desc">${esc(d)}</div>` : ''}
+      ${p.gift ? `<div class="gift-line">במתנה: ${esc(p.gift)}</div>` : ''}
+      ${out ? `<span class="badge-out">${OUT_MSG}</span>` : ''}
+      <div class="price">${money(p.price)}</div>
+      ${ctrl}
+    </div></article>`;
+}
+function stepper(id, q, dec, inc) {
+  const p = S.byId[id], canInc = S.live && p && p.inStock && q < MAX_QTY;
+  return `<div class="stepper"><button data-${dec}="${esc(id)}" aria-label="פחות">${ICON_MINUS}</button><span class="q" aria-live="polite">${q}</span><button data-${inc}="${esc(id)}" aria-label="עוד" ${canInc ? '' : 'disabled'}>${ICON_PLUS}</button></div>`;
+}
+function renderCartbar() {
+  const c = cartCount();
+  $('#cb-count').textContent = c ? (c === 1 ? 'פריט אחד' : c + ' פריטים') : 'העגלה ריקה';
+  $('#cb-total').textContent = money(cartTotal());
+  $('#toCart').disabled = !c;
+}
+
+// ---------- עגלה וסיכום: שורות ----------
+function lineHTML(l, editable) {
+  const p = S.byId[l.id] || { name: l.name, code: l.code, img: '', color: '', gift: '' };
+  const price = priceOf(l), out = isOut(l), changed = isChanged(l);
+  const sub = [p.code, p.color].filter(Boolean).join(' · ');
+  let msg = '';
+  if (out) msg = `<div class="line-msg">${OUT_MSG} - יש להסיר את הפריט כדי לשלוח</div>`;
+  else if (changed) msg = `<div class="line-msg warn">המחיר עודכן: היה ${money(l.seen)}, עכשיו ${money(price)}</div>`;
+  return `<div class="line ${out ? 'bad' : changed ? 'changed' : ''}" data-id="${esc(l.id)}">${img(p.img, p.name)}
+    <div class="info"><div class="t">${esc(p.name)}</div><div class="d">${esc(sub)}</div>
+      ${p.gift ? `<div class="d" style="color:var(--terra);font-weight:700">במתנה: ${esc(p.gift)}</div>` : ''}
+      ${msg}
+      ${editable ? (out ? `<button class="linkbtn danger" data-rm="${esc(l.id)}">הסרה מהעגלה</button>`
+        : stepper(l.id, l.qty, 'ldec', 'linc') + `<button class="linkbtn danger" data-rm="${esc(l.id)}" style="font-size:14px">הסרה</button>`) : ''}
+    </div>
+    <div class="sum">${money(price * l.qty)}<div class="d">${l.qty} × ${money(price)}</div></div></div>`;
+}
+function problemsBanner() {
+  const pr = problems(), parts = [];
+  if (pr.removed.length) parts.push(`<div><b>הוסרו מהעגלה כי אינם זמינים יותר:</b> ${esc(pr.removed.join(', '))}</div>`);
+  if (pr.out.length) parts.push(`<div><b>${OUT_MSG}:</b> ${esc(pr.out.map(l => l.name).join(', '))}. יש להסיר מהעגלה כדי לשלוח.</div>`);
+  if (pr.changed.length) parts.push(`<div><b>מחירים שהתעדכנו מאז שהוספת לעגלה:</b><ul>${pr.changed.map(l => `<li>${esc(l.name)} (${esc(l.code)}) - היה ${money(l.seen)}, עכשיו ${money(priceOf(l))}</li>`).join('')}</ul></div>`);
+  if (!parts.length) return '';
+  const canAccept = pr.changed.length || pr.removed.length;
+  return `<div class="banner err" id="probBanner"><div>${parts.join('')}</div>${canAccept ? `<button class="btn btn-primary" data-accept="1">${pr.changed.length ? 'אישור המחירים המעודכנים' : 'הבנתי'}</button>` : ''}</div>`;
+}
+function totalsHTML() {
+  return `<div class="totals"><div><span>סה"כ פריטים</span><span>${cartCount()}</span></div>
+    <div class="grand"><span>סה"כ לתשלום</span><span>${money(cartTotal())}</span></div></div>
+    <p class="price-note" style="margin:10px 0 0">${esc(PRICE_NOTE)}</p>`;
+}
+function renderCart() {
+  $('#cartBanner').innerHTML = problemsBanner();
+  $('#cartLines').innerHTML = S.cart.length ? S.cart.map(l => lineHTML(l, true)).join('')
+    : '<div class="empty panel">העגלה ריקה. <button class="linkbtn" data-go="1">לקטלוג</button></div>';
+  $('#cartTotals').innerHTML = totalsHTML();
+  $('#cartTotals').classList.toggle('hidden', !S.cart.length);
+  $('#toDetails').disabled = !S.cart.length;
+}
+function renderSummary() {
+  const c = S.customer;
+  $('#custBox').innerHTML = `<b>${esc(c.name)}</b> · <span dir="ltr">${esc(normPhone(c.phone))}</span><br>${esc(c.address)}, ${esc(c.town)}` +
+    (c.note && c.note.trim() ? `<div class="note-box"><b>הערות להזמנה:</b><span class="note-txt">${esc(c.note.trim())}</span></div>` : '');
+  $('#sumLines').innerHTML = S.cart.map(l => lineHTML(l, false)).join('');
+  $('#sumTotals').innerHTML = totalsHTML();
+  const pr = problems(), blocked = pr.out.length || pr.changed.length || pr.removed.length;
+  const canOrder = S.open || !!S.testCode;
+  let banner = (S.sumMsg || '') + problemsBanner();
+  if (!banner && S.live && !canOrder) banner = '<div class="banner err">שליחת הזמנות סגורה כרגע.</div>';
+  if (!banner && S.testCode) banner = '<div class="banner info"><span><b>מצב בדיקה:</b> ההזמנה תישמר כהזמנת בדיקה (TEST).</span></div>';
+  $('#sumBanner').innerHTML = banner;
+  const btn = $('#sendBtn');
+  btn.disabled = S.sending || !S.live || !canOrder || !S.cart.length || !!blocked;
+  btn.textContent = S.sending ? 'שולחים...' : !S.live ? (S.liveErr ? 'אין חיבור לשרת' : 'בודק זמינות...') : S.testCode ? 'שליחת הזמנת בדיקה' : 'שליחת ההזמנה';
+}
+function renderAll() {
+  renderStatus();
+  if (S.screen === 1) { renderTabs(); renderCatalog(); renderCartbar(); }
+  if (S.screen === 2) renderCart();
+  if (S.screen === 4) renderSummary();
+}
+
+// =====================================================================
+// שליחה. לשרת נשלחים רק מזהים וכמויות, והוא מחשב מחירים מהגיליון.
+// =====================================================================
+async function api(body, timeoutMs) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs || 45000);
+  try {
+    // text/plain = בקשה פשוטה בלי preflight, והתשובה קריאה
+    const r = await fetch(CONFIG.API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctl.signal });
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+function showBusy(msg) {
+  $('#dialogRoot').innerHTML = `<div class="modal-bg"><div class="modal" role="alertdialog" aria-live="assertive"><div class="spinner"></div><h2>${esc(msg)}</h2><p class="lead" style="margin:0">לא לסגור את הדף.</p></div></div>`;
+}
+const hideBusy = () => { $('#dialogRoot').innerHTML = ''; };
+function setSumMsg(html) { S.sumMsg = html; renderSummary(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+// מזהה בקשה: אותה עגלה ואותם פרטים = אותו מזהה (ניסיון חוזר לא יוצר הזמנה כפולה). כל שינוי = מזהה חדש.
+function requestId() {
+  const sig = JSON.stringify([S.cart.map(l => [l.id, l.qty]), FIELDS.map(([k]) => S.customer[k] || ''), (S.customer.note || '').trim(), S.testCode]);
+  if (sig !== S.reqSig || !S.reqId) { S.reqSig = sig; S.reqId = newId(); saveState(); }
+  return S.reqId;
+}
+
+async function submitOrder() {
+  if (S.sending || !S.cart.length) return;
+  S.sending = true; S.sumMsg = '';
+  renderSummary();
+  // 1. רגע לפני השליחה: מחירים וזמינות עדכניים
+  showBusy('בודקים מחירים וזמינות...');
+  const fresh = await loadLive();
+  if (!fresh) {
+    S.sending = false; hideBusy();
+    setSumMsg('<div class="banner err"><span><b>אין חיבור לשרת.</b> ההזמנה לא נשלחה והעגלה שמורה. בדקו את החיבור לאינטרנט ונסו שוב.</span></div>');
+    return;
+  }
+  const pr = problems();
+  if (pr.out.length || pr.changed.length || pr.removed.length) {
+    S.sending = false; hideBusy();
+    setSumMsg('<div class="banner err"><span><b>משהו השתנה מאז שבחרת, וההזמנה עוד לא נשלחה.</b> השינויים מסומנים למטה.</span></div>');
+    return;
+  }
+  if (!S.open && !S.testCode) { S.sending = false; hideBusy(); renderSummary(); return; }
+
+  // 2. שליחה
+  showBusy('שולחים את ההזמנה...');
+  const c = S.customer;
+  const body = {
+    action: 'submitOrder',
+    customer: { name: c.name, phone: normPhone(c.phone), address: c.address, town: c.town, note: (c.note || '').trim() },
+    lines: S.cart.map(l => ({ id: l.id, qty: l.qty })),
+    requestId: requestId(),
+    testCode: S.testCode || ''
+  };
+  let res;
+  try { res = await api(body, 60000); }
+  catch (e) {
+    S.sending = false; hideBusy();
+    setSumMsg('<div class="banner err"><span><b>לא התקבלה תשובה מהשרת.</b> ייתכן שהחיבור לאינטרנט נקטע. אפשר ללחוץ שוב על "שליחת ההזמנה". אם ההזמנה כבר נקלטה, היא לא תישלח פעמיים.</span></div>');
+    return;
+  }
+  if (res && res.ok) { await onOrderSaved(res); return; }
+  S.sending = false; hideBusy();
+  handleFail(res || {});
+}
+
+function handleFail(res) {
+  const err = esc(res.error || 'שגיאה לא צפויה');
+  if (res.code === 'unavailable') {
+    const names = [];
+    (res.items || []).forEach(x => {
+      const l = lineOf(x.id), name = (l && l.name) || x.name;
+      names.push(`${name} (${x.code})`);
+      if (x.reason === 'hidden') {
+        S.cart = S.cart.filter(y => y.id !== x.id);
+        if (!S.removed.includes(name)) S.removed.push(name);
+      } else if (S.byId[x.id]) S.byId[x.id].inStock = false;
+    });
+    saveState();
+    setSumMsg(`<div class="banner err"><span><b>ההזמנה לא נשלחה.</b> הפריטים האלה כבר לא זמינים: ${esc(names.join(', '))}.</span></div>`);
+    loadLive();
+    return;
+  }
+  if (res.code === 'closed') { S.open = false; setSumMsg(`<div class="banner err"><span><b>${err}</b> העגלה שמורה.</span></div>`); return; }
+  if (res.code === 'busy') { setSumMsg(`<div class="banner err"><span><b>${err}</b> ההזמנה עוד לא נשלחה והעגלה שמורה.</span></div>`); return; }
+  setSumMsg(`<div class="banner err"><span><b>ההזמנה לא נשלחה:</b> ${err}</span></div>`);
+}
+
+async function onOrderSaved(res) {
+  // ההזמנה נשמרה. מנקים את המכשיר מיד, ומשאירים בזיכרון רק את מה שמוצג במסך האישור.
+  S.lastOrder = res;
+  clearDevice();
+  S.sending = false;
+  hideBusy();
+  go(5);
+  renderSuccess();
+  clearTimeout(S.idleTimer);
+  S.idleTimer = setTimeout(() => { if (S.screen === 5) resetAll(); }, CONFIG.IDLE_MS);
+  // מייל לצוות - בקשה נפרדת עם ניסיון חוזר. אם לא תגיע, השרת שולח בעצמו אחרי 2 דקות.
+  const body = { action: 'sendOrderEmail', orderId: res.orderId, phone: res.customer.phone };
+  for (const w of [0, 2000, 5000]) {
+    if (w) await sleep(w);
+    try { const m = await api(body, 45000); if (m && m.ok) break; } catch (e) { /* מנסים שוב */ }
+  }
+}
+
+function renderSuccess() {
+  const o = S.lastOrder;
+  if (!o) return;
+  const c = o.customer;
+  $('#okId').textContent = o.orderId;
+  $('#okTest').classList.toggle('hidden', !o.test);
+  const rows = o.lines.map(l => `<div class="line"><div class="info"><div class="t">${esc(l.name)}</div>
+      <div class="d">${esc([l.code, l.color].filter(Boolean).join(' · '))}</div>
+      ${l.gift ? `<div class="d" style="color:var(--terra);font-weight:700">במתנה: ${esc(l.gift)}</div>` : ''}</div>
+      <div class="sum">${money(l.subtotal)}<div class="d">${l.qty} × ${money(l.price)}</div></div></div>`).join('');
+  $('#okDetails').innerHTML = `<div class="panel" style="text-align:right"><div class="cust"><b>${esc(c.name)}</b> · <span dir="ltr">${esc(c.phone)}</span><br>${esc(c.address)}, ${esc(c.town)}
+      ${c.note ? `<div class="note-box"><b>הערות להזמנה:</b><span class="note-txt">${esc(c.note)}</span></div>` : ''}</div></div>
+    <div class="lines">${rows}</div>
+    <div class="panel" style="margin-top:12px"><div class="totals"><div class="grand" style="border-top:0;padding-top:0"><span>סה"כ לתשלום</span><span>${money(o.total)}</span></div></div>
+    <p class="price-note" style="margin:10px 0 0">${esc(PRICE_NOTE)}</p></div>`;
+}
+
+// ---------- ניקוי והתחלה מחדש ----------
+function clearDevice() {
+  S.customer = {}; S.cart = []; S.removed = []; S.sumMsg = ''; S.tab = ALL; S.reqId = ''; S.reqSig = ''; lastCentered = null;
+  store.del(CONFIG.STORE);
+  FIELDS.forEach(([, id]) => { const el = $('#' + id); el.value = ''; el.classList.remove('invalid'); el.nextElementSibling.textContent = ''; });
+  $('#f-note').value = ''; noteCount();
+}
+function resetAll() {
+  clearDevice();
+  S.lastOrder = null;
+  S.testCode = '';
+  try { sessionStorage.removeItem(CONFIG.TEST); } catch (e) {}
+  clearTimeout(S.idleTimer);
+  hideBusy();
+  go(1);
+}
+function askReset() {
+  if (!S.cart.length && !Object.values(S.customer).some(Boolean)) { resetAll(); return; }
+  $('#dialogRoot').innerHTML = `<div class="modal-bg" data-dclose="1"><div class="modal" role="alertdialog" aria-modal="true">
+    <h2>להתחיל מחדש?</h2><p class="lead">העגלה והפרטים יימחקו מהמכשיר הזה. הזמנה שכבר נשלחה לא תושפע.</p>
+    <div class="actions"><button class="btn btn-ghost" data-dclose="1">ביטול</button><button class="btn btn-primary" data-reset="1">כן, להתחיל מחדש</button></div>
+  </div></div>`;
+}
+
+// =====================================================================
+// אירועים
+// =====================================================================
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,[data-zoom]');
+  if (!t) { if (e.target.dataset && e.target.dataset.dclose) hideBusy(); return; }
+  const d = t.dataset;
+  if (d.dclose) { hideBusy(); return; }
+  if (d.reset) { resetAll(); toast('אפשר להתחיל הזמנה חדשה'); return; }
+  if (d.retry) { loadLive(); return; }
+  if (d.scroll) { const tabs = $('#tabs'); tabs.scrollBy({ left: Number(d.scroll) * tabs.clientWidth * 0.7, behavior: 'smooth' }); return; }
+  if (d.go) { go(Number(d.go)); return; }
+  if (d.tab) { S.tab = d.tab; saveState(); renderTabs(); renderCatalog(); window.scrollTo({ top: 0 }); return; }
+  if (d.add) { setQty(d.add, 1); return; }
+  if (d.inc || d.linc) { const id = d.inc || d.linc; setQty(id, (lineOf(id) || { qty: 0 }).qty + 1); return; }
+  if (d.dec || d.ldec) { const id = d.dec || d.ldec; setQty(id, (lineOf(id) || { qty: 0 }).qty - 1); return; }
+  if (d.rm) { removeLine(d.rm); toast('הפריט הוסר מהעגלה'); return; }
+  if (d.accept) { acceptPrices(); return; }
+  if (d.zoom) {
+    const z = document.createElement('div'); z.className = 'zoom';
+    z.innerHTML = `<img src="pic/${esc(d.zoom)}" alt="">`; z.onclick = () => z.remove();
+    document.body.appendChild(z);
+  }
+});
+$('#toCart').onclick = () => go(2);
+$('#toDetails').onclick = () => go(3);
+$('#toSummary').onclick = () => { readCust(); if (validateCust(true)) go(4); };
+$('#sendBtn').onclick = submitOrder;
+$('#newOrder').onclick = resetAll;
+$('#restartBtn').onclick = () => { if (!S.sending) askReset(); };
+document.querySelectorAll('#custForm .inp').forEach(el => el.addEventListener('input', () => {
+  el.classList.remove('invalid');
+  if (el.nextElementSibling && el.nextElementSibling.classList.contains('err-msg')) el.nextElementSibling.textContent = '';
+  readCust(); noteCount(); saveState();
+}));
+$('#tabs').addEventListener('scroll', updateEdges, { passive: true });
+window.addEventListener('scroll', updateSticky, { passive: true });
+window.addEventListener('resize', () => { updateSticky(); updateEdges(); centerActiveTab(true); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.querySelectorAll('.zoom').forEach(z => z.remove()); if (!S.sending) hideBusy(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.screen <= 4 && !S.sending) loadLive(); });
+
+// =====================================================================
+// הפעלה
+// =====================================================================
+(async function init() {
+  document.querySelectorAll('[data-pricenote]').forEach(el => { el.textContent = PRICE_NOTE; });
+  const saved = store.get(CONFIG.STORE);
+  if (saved) {
+    S.customer = saved.customer || {}; S.cart = (saved.cart || []).filter(l => l && l.id && l.qty > 0);
+    S.tab = saved.tab || ALL; S.removed = saved.removed || []; S.reqId = saved.reqId || ''; S.reqSig = saved.reqSig || '';
+  }
+  updateSticky();
+  await loadSnapshot();
+  go(saved && saved.screen >= 1 && saved.screen <= 4 ? saved.screen : 1);
+  loadLive();
+  setInterval(() => { if (S.screen <= 4 && !document.hidden && !S.sending) loadLive(); }, CONFIG.REFRESH_MS);
+})();
+</script>
+</body>
+</html>
