@@ -119,7 +119,7 @@ env.setLockBusy(false);
 
 // ---------- ניהול ----------
 env = open(); env.props.ADMIN_PASSWORD = 'סוד-123';
-const acts = [{ action: 'adminData' }, { action: 'setPrice', id: 'OD1', price: 5, old: 1920 }, { action: 'setFlags', ids: ['OD1'], field: 'inStock', value: false }, { action: 'setOrderStatus', orderId: 'x', status: 'אושרה' }, { action: 'resendEmail', orderId: 'x' }];
+const acts = [{ action: 'adminData' }, { action: 'setPrice', id: 'OD1', price: 5, old: 1920 }, { action: 'setFlags', ids: ['OD1'], field: 'inStock', value: false }, { action: 'setOrderStatus', orderId: 'x', status: 'שולמה' }, { action: 'resendEmail', orderId: 'x' }];
 ok(acts.every(x => env.post(x).code === 'auth' && env.post({ ...x, token: 'זיוף' }).code === 'auth') && env.T('מוצרים')[0]['מחיר'] === 1920, 'כל פעולת ניהול בלי כניסה נדחית');
 ok(!env.post({ action: 'adminLogin', name: 'דנה', password: 'לא' }).ok, 'סיסמה שגויה נדחית');
 const token = env.post({ action: 'adminLogin', name: 'דנה', password: 'סוד-123' }).token;
@@ -145,9 +145,17 @@ ok(env.get('catalog').products.length === 72 && adm({ action: 'adminData' }).pro
 
 const oid = order(env, [{ id: 'OD1', qty: 2 }], { customer: { note: 'לתאם בערב' } }).orderId;
 const st = () => [env.T('הזמנות')[0]['סטטוס'], env.T('פריטי הזמנה')[0]['סטטוס הזמנה']].join();
-let good = true;
-['אושרה', 'סופקה', 'בוטלה', 'חדשה'].forEach(s => { good = good && adm({ action: 'setOrderStatus', orderId: oid, status: s, note: s === 'בוטלה' ? 'הלקוח ביטל' : '' }).ok && st() === s + ',' + s; });
-ok(good, 'סטטוס מתעדכן בהזמנה ובפריטים, ואפשר להחזיר הזמנה שבוטלה');
+let good = true; const logBefore = env.T('יומן שינויים').length;
+['שולמה', 'נשלחה לספק', 'סופקה', 'בוטלה', 'חדשה'].forEach(s => { good = good && adm({ action: 'setOrderStatus', orderId: oid, status: s, note: s === 'בוטלה' ? 'הלקוח ביטל' : '' }).ok && st() === s + ',' + s; });
+ok(good, 'חמשת הסטטוסים: מתעדכנים בהזמנה ובפריטים, ואפשר להחזיר הזמנה שבוטלה');
+{ const L = env.T('יומן שינויים').slice(logBefore);
+  ok(L.length === 5 && L[0]['מזהה'] === oid && L[0]['שדה'] === 'סטטוס הזמנה' && L[0]['ערך ישן'] === 'חדשה' && L[0]['ערך חדש'] === 'שולמה' && L[0]['מי'] === 'דנה'
+    && L[4]['ערך ישן'] === 'בוטלה' && L[4]['ערך חדש'] === 'חדשה', 'כל שינוי סטטוס נרשם ביומן: מי, מאיזה סטטוס ולאיזה');
+  adm({ action: 'setOrderStatus', orderId: oid, status: 'חדשה' });
+  ok(env.T('יומן שינויים').length === logBefore + 5, 'אותו סטטוס שוב: לא נרשם ביומן');
+  ok(!adm({ action: 'setOrderStatus', orderId: oid, status: 'אושרה' }).ok, 'הסטטוס הישן "אושרה" כבר לא מתקבל');
+  const dd = adm({ action: 'adminData' });
+  ok(dd.statuses.join() === 'חדשה,שולמה,נשלחה לספק,סופקה,בוטלה' && dd.log[0].field === 'סטטוס הזמנה' && dd.log[0].id === oid, 'ניהול: רשימת הסטטוסים, והיומן כולל שינויי סטטוס'); }
 ok(/בוטלה \(דנה\): הלקוח ביטל/.test(env.T('הזמנות')[0]['הערות צוות']) && !adm({ action: 'setOrderStatus', orderId: oid, status: 'אחר' }).ok, 'הערת צוות נשמרת, סטטוס לא מוכר נדחה');
 let d = adm({ action: 'adminData' });
 ok(d.orders[0].note === 'לתאם בערב' && d.orders[0].lines[0].price === 1990.5 && d.orders[0].lines[0].img === 'OD1.webp', 'ניהול: הערת הלקוח ופירוט ההזמנה');

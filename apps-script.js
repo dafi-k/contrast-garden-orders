@@ -44,7 +44,8 @@ var DEFAULT_SETTINGS = [
 
 var HEADER_COLOR = '#5C6B3A'; // ירוק זית
 var TZ = 'Asia/Jerusalem';
-var ST = { NEW: 'חדשה', APPROVED: 'אושרה', SUPPLIED: 'סופקה', CANCELLED: 'בוטלה' };
+var ST = { NEW: 'חדשה', PAID: 'שולמה', SUPPLIER: 'נשלחה לספק', SUPPLIED: 'סופקה', CANCELLED: 'בוטלה' };
+var STATUS_LIST = [ST.NEW, ST.PAID, ST.SUPPLIER, ST.SUPPLIED, ST.CANCELLED];
 var MAIL = { PENDING: 'ממתין', SENT: 'נשלח', FAILED: 'לא נשלח' };
 // כתובת האתר הציבורי - ממנה נלקחות תמונות מוקטנות (pic/thumbs) למייל ול-Excel, ורשימת המוצרים לייבוא הראשון
 var SITE_URL = 'https://dafi-k.github.io/contrast-garden-orders/';
@@ -803,6 +804,7 @@ function adminData_(p) {
       from: r[lc['ערך ישן']], to: r[lc['ערך חדש']] };
   }).reverse();
   return { ok: true, name: name, products: productList_(pm), orders: orders, log: log,
+    statuses: STATUS_LIST,
     settings: { open: isYes_(s['פתוח להזמנות']), testCode: !!String(s['קוד בדיקה'] || '').trim(), recipients: /@/.test(String(s['נמעני מייל צוות'] || '')) },
     mail: { remaining: MailApp.getRemainingDailyQuota(), sentToday: mailCountToday_() }, time: fmtDate_(now_()) };
 }
@@ -850,14 +852,18 @@ function setFlags_(p) {
   });
 }
 
-// שינוי סטטוס הזמנה. אין מלאי שמושפע, ולכן אפשר גם להחזיר הזמנה שבוטלה.
+// שינוי סטטוס הזמנה. אין מלאי שמושפע, ולכן אפשר לעבור מכל סטטוס לכל סטטוס (גם להחזיר הזמנה שבוטלה).
+// כל שינוי נרשם ביומן השינויים: מי, מתי, מאיזה סטטוס ולאיזה.
 function setOrderStatus_(p) {
   var who = adminName_(p), status = String(p.status || '');
-  if ([ST.NEW, ST.APPROVED, ST.SUPPLIED, ST.CANCELLED].indexOf(status) < 0) return { ok: false, error: 'סטטוס לא מוכר' };
+  if (STATUS_LIST.indexOf(status) < 0) return { ok: false, error: 'סטטוס לא מוכר' };
   return withLock_(function () {
     var f = findOrder_(p.orderId);
     if (!f) return { ok: false, error: 'הזמנה לא נמצאה' };
-    if (String(f.row[f.c['סטטוס']]) === status) return { ok: true, status: status, unchanged: true };
+    var from = String(f.row[f.c['סטטוס']] || '');
+    if (from === status) return { ok: true, status: status, unchanged: true };
+    var lg = readTable_(SH.LOG);
+    appendRows_(lg, [logRow_(lg, who, { id: String(p.orderId), code: '' }, 'סטטוס הזמנה', from, status)]);
     setOrderField_(f, 'סטטוס', status);
     var note = cleanText_(p.note, 300), prev = String(f.row[f.c['הערות צוות']] || '');
     if (note) setOrderField_(f, 'הערות צוות', textCell_((prev ? prev + ' | ' : '') + status + ' (' + who + '): ' + note));

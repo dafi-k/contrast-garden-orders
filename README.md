@@ -6,17 +6,18 @@
 - [x] שלב 1 - נתונים ותמונות (73 מוצרים)
 - [x] שלב 2 - גיליון ושרת (גרסה 1 פרוסה, האתר סגור להזמנות)
 - [x] שלב 3 - צד לקוח
-- [ ] שלב 4 - שליחת הזמנה ומייל
-- [ ] שלב 5 - מסך ניהול
+- [x] שלב 4 - שליחת הזמנה ומייל (הזמנת בדיקה נשלחה ונבדקה)
+- [ ] שלב 5 - מסך ניהול (נבנה, ממתין לפריסת השרת ולבדיקה)
 - [ ] שלב 6 - בדיקות והוראות תפעול
 - [ ] שלב 7 - פתיחה
 
 | נתיב | מה זה |
 |---|---|
 | `index.html` | האתר ללקוחות: קטלוג, עגלה, פרטים, סיכום ושליחה |
+| `admin.html` | מסך הניהול: מוצרים, הזמנות, ריכוז כמויות, יומן שינויים |
 | `apps-script.js` | קוד השרת (להדביק ב-Apps Script) |
 | `data/products.json` | רשימת המוצרים לייבוא הראשון לגיליון |
 | `pic/`, `pic/thumbs/` | תמונות המוצרים, ותמונות מוקטנות למייל ול-Excel |
-| `tools/` | בדיקות וכלים (Node): `node test-server.js`, `node test-mail.js`, `node test-client.js` (Chrome), `BROWSER=webkit node test-client.js` (Safari) |
+| `tools/` | בדיקות וכלים (Node): `node test-server.js`, `node test-mail.js`, `node test-client.js` (Chrome), `BROWSER=webkit node test-client.js` (Safari), `node test-admin.js` |
 
 אחרי כל שינוי ב-`apps-script.js`: פריסה ← ניהול פריסות ← עיפרון ← גרסה חדשה ← פריסה.
