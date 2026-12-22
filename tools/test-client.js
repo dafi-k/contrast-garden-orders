@@ -110,7 +110,7 @@ async function fillCustomer(page, x = {}) {
     release(); hooks.gate = null;
     await waitLive(page);
     ok(await page.locator('.card').count() === 72 && await page.locator('.card[data-id="OD5"]').count() === 0, `${W} קטלוג: 72 מוצרים, OD5 ("לא מוצג") לא מופיע`);
-    ok(await page.locator('.grp').count() === 6 && await page.locator('.tab').count() === 7, `${W} 6 קבוצות + טאב "הכל"`);
+    ok(await page.locator('.grp').count() === 5 && await page.locator('.tab').count() === 6, `${W} 5 קבוצות + טאב "הכל"`);
     const od6 = page.locator('.card[data-id="OD6"]');
     ok(await od6.locator('.badge-out').count() === 1 && await od6.locator('.add-btn').isDisabled(), `${W} "לא במלאי" מוצג כ"אזל מהמלאי" ואי אפשר להוסיף`);
     const t = await bodyText(page);

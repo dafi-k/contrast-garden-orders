@@ -6,8 +6,7 @@ const ROOT = path.join(__dirname, '..');
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => 'OD' + (a + i));
 const GROUPS = [
   ['סטים לפינת אוכל', [...range(1, 4), ...range(23, 30), ...range(58, 59)]],
-  ['שולחן עגול וכורסאות', range(5, 22)],
-  ['פינות ישיבה', range(31, 57)],
+  ['פינות ישיבה', [...range(5, 22), ...range(31, 57)]],
   ['שולחנות נפתחים', range(61, 62)],
   ['ביתנים', ['OD60']],
   ['עציצים וצמחייה', range(63, 73)]
