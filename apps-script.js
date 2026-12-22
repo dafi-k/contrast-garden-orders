@@ -67,7 +67,9 @@ function setupSheet() {
     if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, HEADERS[name].length).setValues([HEADERS[name]]);
     ensureHeaders_(sh, HEADERS[name]);
     styleSheet_(sh);
-    formatCols_(sh, readTable_(name).head, 2, sh.getMaxRows() - 1);
+    // הכותרות נקראות ישירות מהלשונית: לשונית שנוצרה הרגע עוד לא נראית דרך openById עד flush
+    var head = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0];
+    formatCols_(sh, head, 2, sh.getMaxRows() - 1);
   });
 
   var st = ss.getSheetByName(SH.SETTINGS) || ss.insertSheet(SH.SETTINGS);
@@ -75,6 +77,7 @@ function setupSheet() {
   var firstRun = st.getLastRow() < 2;
   ensureSettings_(st);
   styleSheet_(st);
+  SpreadsheetApp.flush(); // מכאן והלאה הקוד קורא דרך openById, שיראה את כל הלשוניות החדשות
   ['Sheet1', 'גיליון1'].forEach(function (n) {
     var s = ss.getSheetByName(n);
     if (s && s.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s);
